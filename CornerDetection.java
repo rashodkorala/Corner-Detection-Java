@@ -85,7 +85,36 @@ public class CornerDetection extends Frame implements ActionListener {
 		// generate Moravec corner detection result
 		if ( ((Button)e.getSource()).getLabel().equals("Derivatives") )
 			derivatives();
+		else if( ((Button)e.getSource()).getLabel().equals("Corner Response") )
+			cornerResponse();
+		else if( ((Button)e.getSource()).getLabel().equals("Thresholding") )
+			thresholding();
+		else if( ((Button)e.getSource()).getLabel().equals("Non-max Suppression") )
+			nonMaxSuppression();
+		else if( ((Button)e.getSource()).getLabel().equals("Display Corners") )
+			displayCorners();
 	}
+
+	// corner response
+	public void cornerResponse(){
+
+	}
+
+	// Thresholding
+	public void thresholding(){
+
+	}
+
+	// Non-max Suppression
+	public void nonMaxSuppression(){
+
+	}
+
+	// Display corners
+	public void displayCorners(){
+
+	}
+
 	public static void main(String[] args) {
 		new CornerDetection(args.length==1 ? args[0] : "signal_hill.png");
 	}
