@@ -13,6 +13,8 @@ public class CornerDetection extends Frame implements ActionListener {
 	double sensitivity=.1;
 	int threshold=20;
 	ImageCanvas source, target;
+	int [][] Dx = new int[width][height];
+	int [][] Dy = new int[width][height];
 	CheckboxGroup metrics = new CheckboxGroup();
 	// Constructor
 	public CornerDetection(String name) {
@@ -87,7 +89,7 @@ public class CornerDetection extends Frame implements ActionListener {
 		if ( ((Button)e.getSource()).getLabel().equals("Derivatives") )
 			derivatives();
 		else if( ((Button)e.getSource()).getLabel().equals("Corner Response") )
-			cornerResponse();
+			cornerResponse(sensitivity,Dx,Dy);
 		else if( ((Button)e.getSource()).getLabel().equals("Thresholding") )
 			thresholding();
 		else if( ((Button)e.getSource()).getLabel().equals("Non-max Suppression") )
@@ -95,27 +97,7 @@ public class CornerDetection extends Frame implements ActionListener {
 		else if( ((Button)e.getSource()).getLabel().equals("Display Corners") )
 			displayCorners();
 	}
-
-	// corner response
-	public void cornerResponse(){
-
-	}
-
-	// Thresholding
-	public void thresholding(){
-
-	}
-
-	// Non-max Suppression
-	public void nonMaxSuppression(){
-
-	}
-
-	// Display corners
-	public void displayCorners(){
-
-	}
-
+	// Moravec corner detection
 	public static void main(String[] args) {
 		new CornerDetection(args.length==1 ? args[0] : "signal_hill.png");
 	}
@@ -178,7 +160,7 @@ public class CornerDetection extends Frame implements ActionListener {
 	}
 
 	// moravec implementation
-	void derivatives() {
+	private void derivatives() {
 		BufferedImage guassianImage = gaussian(source.image);
 		int l, t, r, b, dx, dy;
 		Color clr1, clr2;
@@ -202,9 +184,63 @@ public class CornerDetection extends Frame implements ActionListener {
 				dy = (gray2 - gray1) / 3;
 				dx = Math.max(-128, Math.min(dx, 127));
 				dy = Math.max(-128, Math.min(dy, 127));
+				Dx[p][q]=dx;
+				Dy[p][q]=dy;
 				target.image.setRGB(p, q, new Color(dx+128, dy+128, 128).getRGB());
 			}
 		}
 		target.repaint();
+	}
+
+	private int[][]  cornerResponse(double k,int[][] dx,int [][]dy) {
+		int[][] R=new int[width][height];//coner response funtion variable
+		int a,b,c,d;
+		int Ix,Iy;
+		int A[][]=new int[2][2];
+
+		for (int i = 0; i <width; i++) {
+			for (int j = 0; j < height; j++) {
+				Color clr=new Color(source.image.getRGB(i,j));
+				int Grey=(clr.getRed()+clr.getGreen()+clr.getBlue())/3;
+				Ix=Grey*dx[i][j];
+				Iy=Grey*dy[i][j];
+				A[0][0]=Ix*Ix;
+				A[0][1]=Iy*Ix;
+				A[1][0]=Ix*Iy;
+				A[1][1]=Iy*Iy;
+
+				R[i][j]= (int) (det(A)-k*(trace(A)*trace(A)));
+			}
+		}
+		return R;
+	}
+	private int det(int A[][]) {
+		// TODO Auto-generated method stub
+		int ad,bc;
+		ad=A[0][0]*A[1][1];
+		bc=A[0][1]*A[1][0];
+
+		return ad-bc;
+	}
+
+	private void nonMaxSuppression(int k) {
+		// TODO Auto-generated method stub
+
+	}
+
+	private void thresholding(int k) {
+		// TODO Auto-generated method stub
+
+	}
+
+	private void displayCorners(int k) {
+		// TODO Auto-generated method stub
+
+	}
+
+	private int trace(int A[][]) {
+		// TODO Auto-generated method stub
+		int trace=A[0][0]+A[1][1];
+		return trace;
 	}
 }
