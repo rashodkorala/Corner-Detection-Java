@@ -15,6 +15,7 @@ public class CornerDetection extends Frame implements ActionListener {
 	ImageCanvas source, target;
 	int [][] Dx = new int[width][height];
 	int [][] Dy = new int[width][height];
+	int[][] R = new int[width][height];
 	CheckboxGroup metrics = new CheckboxGroup();
 	// Constructor
 	public CornerDetection(String name) {
@@ -88,10 +89,10 @@ public class CornerDetection extends Frame implements ActionListener {
 		// generate Moravec corner detection result
 		if ( ((Button)e.getSource()).getLabel().equals("Derivatives") )
 			derivatives();
-		else if( ((Button)e.getSource()).getLabel().equals("Corner Response") )
-			cornerResponse(sensitivity,Dx,Dy);
-		else if( ((Button)e.getSource()).getLabel().equals("Thresholding") )
-			thresholding();
+		else if( ((Button)e.getSource()).getLabel().equals("Corner Response") ) {
+			 R = cornerResponse(sensitivity, Dx, Dy);
+		} else if( ((Button)e.getSource()).getLabel().equals("Thresholding") )
+			thresholding(R,threshold);
 		else if( ((Button)e.getSource()).getLabel().equals("Non-max Suppression") )
 			nonMaxSuppression();
 		else if( ((Button)e.getSource()).getLabel().equals("Display Corners") )
@@ -223,17 +224,25 @@ public class CornerDetection extends Frame implements ActionListener {
 		return ad-bc;
 	}
 
-	private void nonMaxSuppression(int k) {
+	private void nonMaxSuppression() {
 		// TODO Auto-generated method stub
 
 	}
 
-	private void thresholding(int k) {
+	private int[][] thresholding(int [][]R,double threshold) {
+		int cornerpixels[][]=new int [width][height];
 		// TODO Auto-generated method stub
-
+		for (int i = 0; i < width; i++) {
+			for (int j = 0; j <height ; j++) {
+				if(R[i][j]>threshold){
+					cornerpixels[i][j]=1;
+				}
+			}
+		}
+		return cornerpixels;
 	}
 
-	private void displayCorners(int k) {
+	private void displayCorners() {
 		// TODO Auto-generated method stub
 
 	}
