@@ -13,9 +13,9 @@ public class CornerDetection extends Frame implements ActionListener {
 	double sensitivity=.1;
 	int threshold=20;
 	ImageCanvas source, target;
-	int [][] Dx = new int[width][height];
-	int [][] Dy = new int[width][height];
-	int[][] R = new int[width][height];
+	int [][] Dx;
+	int [][] Dy;
+	int[][] R;
 	CheckboxGroup metrics = new CheckboxGroup();
 	// Constructor
 	public CornerDetection(String name) {
@@ -78,6 +78,9 @@ public class CornerDetection extends Frame implements ActionListener {
 		addWindowListener(new ExitListener());
 		setSize(Math.max(width*2+100,850), height+110);
 		setVisible(true);
+		 Dx = new int[width][height];
+		 Dy = new int[width][height];
+		R = new int[width][height];
 	}
 	class ExitListener extends WindowAdapter {
 		public void windowClosing(WindowEvent e) {
