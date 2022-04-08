@@ -249,7 +249,7 @@ public class CornerDetection extends Frame implements ActionListener {
 	}
 
 
-	private int[][] distanceTransform() {
+	private int[][] distanceTransform2() {
 		int[][] distanceTransform = new int[width][height];
 		for(int q=0 ; q < height ; q++) {
 			for(int p=0 ; p < width ; p++) {
@@ -270,6 +270,45 @@ public class CornerDetection extends Frame implements ActionListener {
 		return distanceTransform;
 	}
 
+	// distance transform implementation using dynamic programming
+	private int[][] distanceTransform() {
+		int[][] distanceTransform = new int[width][height];
+		
+			// Setup
+			for (int i = 0; i < height; i++) {
+				for (int j = 0; j < width; j++) {
+					distanceTransform[j][i] = target.image.getRGB(j, i) == Color.BLACK.getRGB() ? 0 : Integer.MAX_VALUE;
+				}
+			}
+
+			// Forward pass
+			for (int i = 1; i < height; i++) {
+				for (int j = 1; j < width; j++) {
+					distanceTransform[j][i] = Math.min(distanceTransform[j][i], distanceTransform[j][i - 1] + 1);
+					distanceTransform[j][i] = Math.min(distanceTransform[j][i], distanceTransform[j - 1][i] + 1);
+				}
+			}
+
+			// Backward pass
+			for (int i = height - 2; i >= 0; i--) {
+				for (int j = width - 2; j >= 0; j--) {
+					distanceTransform[j][i] = Math.min(distanceTransform[j][i], distanceTransform[j][i + 1] + 1);
+					distanceTransform[j][i] = Math.min(distanceTransform[j][i], distanceTransform[j + 1][i] + 1);
+				}
+			}
+			return distanceTransform;
+	}
+
+// 	for ( int q=0 ; q<height ; q++ )
+// • for ( int p=0 ; p<width ; p++ )
+// • D[q][p] = B[q][p] ? ∞ : 0;
+// • for ( int q=0 ; q<height ; q++ )
+// • for ( int p=0 ; p<width ; p++ )
+// • D[q][p] = min(D[q][p],D[q,p-1]+1,D[q-1,p]+1);
+// • for ( int q=height-1 ; q>=0 ; q-- )
+// • for ( int p=width-1 ; p>=0 ; p-- )
+// • D[q][p]= min(D[q][p],D[q,p+1]+1,D[q+1,p]+1);
+
 	private int[][] thresholding(int [][]R,double threshold) {
 		int cornerpixels[][]=new int [width][height];
 		int max = 0;
@@ -282,10 +321,10 @@ public class CornerDetection extends Frame implements ActionListener {
 			for (int j = 0; j <height ; j++) {
 				if(R[i][j]>(threshold * max / 100.0)) {
 					cornerpixels[i][j]=1;
-					target.image.setRGB(i, j, Color.BLACK.getRGB());
+					target.image.setRGB(i, j, Color.WHITE.getRGB());
 				}else{
 					cornerpixels[i][j]=0;
-					target.image.setRGB(i, j, Color.WHITE.getRGB());
+					target.image.setRGB(i, j, Color.BLACK.getRGB());
 				}
 			}
 		}
