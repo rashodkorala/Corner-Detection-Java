@@ -163,6 +163,7 @@ public class CornerDetection extends Frame implements ActionListener {
 		return xy;
 	}
 
+
 	// moravec implementation
 	private void derivatives() {
 		BufferedImage guassianImage = gaussian(source.image);
@@ -190,7 +191,12 @@ public class CornerDetection extends Frame implements ActionListener {
 				dy = Math.max(-128, Math.min(dy, 127));
 				Dx[p][q]=dx;
 				Dy[p][q]=dy;
-				target.image.setRGB(p, q, new Color(dx+128, dy+128, 128).getRGB());
+				Float Ix = dx/3.0f;
+				Float Iy = dy/3.0f;
+				int _r = Math.min(255, (int)Math.round(Ix*Ix));
+				int _g = Math.min(255, (int)Math.round(Math.abs(Ix*Iy)));
+				int _b = Math.min(255, (int)Math.round(Iy*Iy));
+				target.image.setRGB(p, q, new Color(_r,_g,_b).getRGB());
 			}
 		}
 		target.repaint();
@@ -205,15 +211,17 @@ public class CornerDetection extends Frame implements ActionListener {
 		for (int i = 0; i <width; i++) {
 			for (int j = 0; j < height; j++) {
 				Color clr=new Color(target.image.getRGB(i,j));
-				int Grey=(clr.getRed()+clr.getGreen()+clr.getBlue())/3;
-				Ix=Grey*dx[i][j];
-				Iy=Grey*dy[i][j];
-				A[0][0]=Ix*Ix;
-				A[0][1]=Iy*Ix;
-				A[1][0]=Ix*Iy;
-				A[1][1]=Iy*Iy;
+				// int Grey=(clr.getRed()+clr.getGreen()+clr.getBlue())/3;
+				// Ix=Grey*dx[i][j];
+				// Iy=Grey*dy[i][j];
+				// A[0][0]=Ix*Ix;
+				// A[0][1]=Iy*Ix;
+				// A[1][0]=Ix*Iy;
+				// A[1][1]=Iy*Iy;
+				A = new int[][]{{clr.getRed(),clr.getGreen()},{clr.getGreen(),clr.getBlue()}};
 
 				R[i][j]= (int) (det(A)-k*(trace(A)*trace(A)));
+				System.out.println(R[i][j]);
 			}
 		}
 		return R;
@@ -224,7 +232,7 @@ public class CornerDetection extends Frame implements ActionListener {
 		ad=A[0][0]*A[1][1];
 		bc=A[0][1]*A[1][0];
 
-		return ad-bc;
+		return Math.abs(ad-bc);
 	}
 
 
