@@ -163,6 +163,29 @@ public class CornerDetection extends Frame implements ActionListener {
 		return xy;
 	}
 
+	private int[][] matrixConvolution(int[][] kernel, BufferedImage img){
+		int[][] result = new int[width][height];
+		for(int i = 0; i < width; i++){
+			for(int j = 0; j < height; j++){
+				int sum = 0;
+				for(int k = -1; k <= 1; k++){
+					for(int k2 = -1; k2 <= 1; k2++){
+						int x = i + k;
+						int y = j + k2;
+						if(x < 0 || x >= width || y < 0 || y >= height){
+							int[] xy = getTheClosesForOBDPixles(x, y);
+							x = xy[0];
+							y = xy[1];
+						}
+						sum += img.getRGB(x, y) * kernel[k+1][k2+1];
+					}
+				}
+				result[i][j] = sum/16;
+			}
+		}
+		return result;
+	}
+
 
 	// moravec implementation
 	private void derivatives() {
@@ -191,11 +214,11 @@ public class CornerDetection extends Frame implements ActionListener {
 				dy = Math.max(-128, Math.min(dy, 127));
 				Dx[p][q]=dx;
 				Dy[p][q]=dy;
-				Float Ix = dx/3.0f;
-				Float Iy = dy/3.0f;
-				int _r = Math.min(255, (int)Math.round(Ix*Ix));
-				int _g = Math.min(255, (int)Math.round(Math.abs(Ix*Iy)));
-				int _b = Math.min(255, (int)Math.round(Iy*Iy));
+				Float Ix = dx/2.0f;
+				Float Iy = dy/2.0f;
+				int _r = Math.min(255, Math.round(Ix*Ix));
+				int _g = Math.min(255, Math.round(Math.abs(Ix*Iy)));
+				int _b = Math.min(255, Math.round(Iy*Iy));
 				target.image.setRGB(p, q, new Color(_r,_g,_b).getRGB());
 			}
 		}
@@ -211,23 +234,13 @@ public class CornerDetection extends Frame implements ActionListener {
 		for (int i = 0; i <width; i++) {
 			for (int j = 0; j < height; j++) {
 				Color clr=new Color(target.image.getRGB(i,j));
-				// int Grey=(clr.getRed()+clr.getGreen()+clr.getBlue())/3;
-				// Ix=Grey*dx[i][j];
-				// Iy=Grey*dy[i][j];
-				// A[0][0]=Ix*Ix;
-				// A[0][1]=Iy*Ix;
-				// A[1][0]=Ix*Iy;
-				// A[1][1]=Iy*Iy;
 				A = new int[][]{{clr.getRed(),clr.getGreen()},{clr.getGreen(),clr.getBlue()}};
-
-				R[i][j]= (int) (det(A)-k*(trace(A)*trace(A)));
-				System.out.println(R[i][j]);
+				R[i][j]= (int) (det(A)-(k*(trace(A)*trace(A))));
 			}
 		}
 		return R;
 	}
 	private int det(int A[][]) {
-		// TODO Auto-generated method stub
 		int ad,bc;
 		ad=A[0][0]*A[1][1];
 		bc=A[0][1]*A[1][0];
@@ -236,7 +249,7 @@ public class CornerDetection extends Frame implements ActionListener {
 	}
 
 
-	private void distanceTransform() {
+	private int[][] distanceTransform() {
 		int[][] distanceTransform = new int[width][height];
 		for(int q=0 ; q < height ; q++) {
 			for(int p=0 ; p < width ; p++) {
@@ -254,18 +267,29 @@ public class CornerDetection extends Frame implements ActionListener {
 				}
 			}
 		}
+		return distanceTransform;
 	}
 
 	private int[][] thresholding(int [][]R,double threshold) {
 		int cornerpixels[][]=new int [width][height];
-		// TODO Auto-generated method stub
+		int max = 0;
+		for(int i=0;i<width;i++) {
+			for(int j=0;j<height;j++) {
+				max=Math.max(max, R[i][j]);
+			}
+		}
 		for (int i = 0; i < width; i++) {
 			for (int j = 0; j <height ; j++) {
-				if(R[i][j]>threshold){
+				if(R[i][j]>(threshold * max / 100.0)) {
 					cornerpixels[i][j]=1;
+					target.image.setRGB(i, j, Color.BLACK.getRGB());
+				}else{
+					cornerpixels[i][j]=0;
+					target.image.setRGB(i, j, Color.WHITE.getRGB());
 				}
 			}
 		}
+		target.repaint();
 		return cornerpixels;
 	}
 
