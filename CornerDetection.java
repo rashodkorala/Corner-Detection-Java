@@ -66,7 +66,7 @@ public class CornerDetection extends Frame implements ActionListener {
 		button = new Button("Thresholding");
 		button.addActionListener(this);
 		controls.add(button);
-		button = new Button("Non-max Suppression");
+		button = new Button("Distance Transform");
 		button.addActionListener(this);
 		controls.add(button);
 		button = new Button("Display Corners");
@@ -96,8 +96,8 @@ public class CornerDetection extends Frame implements ActionListener {
 			 R = cornerResponse(sensitivity, Dx, Dy);
 		} else if( ((Button)e.getSource()).getLabel().equals("Thresholding") )
 			thresholding(R,threshold);
-		else if( ((Button)e.getSource()).getLabel().equals("Non-max Suppression") )
-			nonMaxSuppression();
+		else if( ((Button)e.getSource()).getLabel().equals("Distance Transform") )
+			distanceTransform();
 		else if( ((Button)e.getSource()).getLabel().equals("Display Corners") )
 			displayCorners();
 	}
@@ -204,7 +204,7 @@ public class CornerDetection extends Frame implements ActionListener {
 
 		for (int i = 0; i <width; i++) {
 			for (int j = 0; j < height; j++) {
-				Color clr=new Color(source.image.getRGB(i,j));
+				Color clr=new Color(target.image.getRGB(i,j));
 				int Grey=(clr.getRed()+clr.getGreen()+clr.getBlue())/3;
 				Ix=Grey*dx[i][j];
 				Iy=Grey*dy[i][j];
@@ -227,9 +227,25 @@ public class CornerDetection extends Frame implements ActionListener {
 		return ad-bc;
 	}
 
-	private void nonMaxSuppression() {
-		// TODO Auto-generated method stub
 
+	private void distanceTransform() {
+		int[][] distanceTransform = new int[width][height];
+		for(int q=0 ; q < height ; q++) {
+			for(int p=0 ; p < width ; p++) {
+				if(target.image.getRGB(p,q) == Color.BLACK.getRGB()){
+					distanceTransform[p][q] = 0;
+					continue;
+				}
+				distanceTransform[p][q] = Integer.MAX_VALUE;
+				for (int t = 0; t < height; t++) {
+					for (int s = 0; s < width; s++) {
+						if(target.image.getRGB(s, t) == Color.BLACK.getRGB()){
+							distanceTransform[p][q] = Math.min(distanceTransform[p][q], Math.abs(p-s)+Math.abs(q-t));
+						}
+					}
+				}
+			}
+		}
 	}
 
 	private int[][] thresholding(int [][]R,double threshold) {
